@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pomodoro Studio Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #09090b;
+      --accent: #ff5e5e;
+      --accent-glow: rgba(255, 94, 94, 0.35);
+      --orb-2-color: rgba(99, 102, 241, 0.18);
+      --glass-bg: rgba(255, 255, 255, 0.04);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.6s ease;
+    }
+
+    /* ==========================================
+       1. APP PRELOADER SCREEN
+       ========================================== */
+    #app-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #09090b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #app-preloader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .preloader-brand {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .progress-bar-container {
+      width: 240px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #a855f7);
+      border-radius: 10px;
+      transition: width 0.25s ease;
+    }
+
+    .preloader-status {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: #71717a;
+      letter-spacing: 0.5px;
+    }
+
+    /* ==========================================
+       2. WELCOME / LANGUAGE SELECTOR MODAL
+       ========================================== */
+    #welcome-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(9, 9, 11, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    #welcome-modal.fade-out {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
+
+    .modal-glow {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, rgba(168, 85, 247, 0.08) 50%, transparent 70%);
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 150;
+    }
+    .modal-glow-1 { top: -120px; left: -120px; }
+    .modal-glow-2 { bottom: -120px; right: -120px; background: radial-gradient(circle, rgba(236, 72, 153, 0.18) 0%, transparent 70%); }
+
+    .welcome-card {
+      background: rgba(24, 24, 37, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 40px;
+      border-radius: 24px;
+      width: 90%;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.65);
+      position: relative;
+      z-index: 210;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #a5b4fc;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 18px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .welcome-card h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 30%, #a1a1aa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-card p {
+      font-size: 0.85rem;
+      color: #a1a1aa;
+      margin-bottom: 26px;
+      line-height: 1.5;
+    }
+
+    .lang-selector {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lang-btn {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 14px 18px;
+      border-radius: 14px;
+      color: #f4f4f5;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .lang-btn:hover {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(99, 102, 241, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .lang-code-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #a5b4fc;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .lang-text strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .lang-text small {
+      font-size: 0.75rem;
+      color: #a1a1aa;
+    }
+
+    /* ==========================================
+       3. MAIN POMODORO GLASSMORPHISM STUDIO
+       ========================================== */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(115px);
+      z-index: 0;
+      pointer-events: none;
+      transition: background 0.8s ease;
+    }
+
+    .orb-1 {
+      width: 440px;
+      height: 440px;
+      background: var(--accent-glow);
+      top: -12%;
+      left: 12%;
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: var(--orb-2-color);
+      bottom: -12%;
+      right: 12%;
+    }
+
+    .glass-container {
+      position: relative;
+      z-index: 1;
+      background: var(--glass-bg);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 1.7rem 1.9rem;
+      width: 100%;
+      max-width: 480px;
+      text-align: center;
+    }
+
+    /* Top Bar Header */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      transition: background 0.4s;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Language Switcher Pill */
+    .lang-switch-pill {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mini-lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-lang-btn.active {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+    }
+
+    /* Theme Dots */
+    .theme-selector {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .theme-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .theme-dot:hover {
+      transform: scale(1.2);
+    }
+
+    .theme-dot.active {
+      border-color: #fff;
+      transform: scale(1.15);
+    }
+
+    .btn-pip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-pip:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Navigation Tabs */
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 1.1rem;
+    }
+
+    .mode-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.78rem;
+      transition: all 0.25s ease;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: var(--glass-highlight);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Custom Timer Panel */
+    .custom-panel {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 1rem;
+      padding: 9px 14px;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .custom-panel.show {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .custom-panel label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .custom-panel input {
+      width: 66px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .btn-set-custom {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Progress Ring & Timer */
+    .timer-wrapper {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0.3rem auto 0.8rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    svg.ring-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: rotate(-90deg);
+    }
+
+    circle {
+      fill: none;
+      stroke-width: 5;
+    }
+
+    .circle-bg {
+      stroke: rgba(255, 255, 255, 0.06);
+    }
+
+    .circle-progress {
+      stroke: var(--accent);
+      stroke-linecap: round;
+      stroke-dasharray: 628.3;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 1s linear, stroke 0.5s ease;
+      filter: drop-shadow(0 0 8px var(--accent-glow));
+    }
+
+    .time-display {
+      font-size: 3.3rem;
+      font-weight: 300;
+      letter-spacing: -1px;
+      font-variant-numeric: tabular-nums;
+      z-index: 1;
+      line-height: 1;
+    }
+
+    .status-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      z-index: 1;
+    }
+
+    .est-finish {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 9px;
+      border-radius: 12px;
+      margin-top: 8px;
+      z-index: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .est-finish strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Active Pinned Task Display */
+    .pinned-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.79rem;
+      color: var(--text-primary);
+      margin-bottom: 1.1rem;
+      max-width: 90%;
+    }
+
+    .pinned-banner svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pinned-banner span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Controls */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 1.2rem;
+    }
+
+    .btn {
+      border: none;
+      padding: 11px 26px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px -4px var(--accent-glow);
+      min-width: 135px;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+    }
+
+    /* Audio Controls Group (Ambient + Chime Presets) */
+    .audio-panel {
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 8px 12px;
+      border-radius: 14px;
+      margin-bottom: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sound-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sound-options {
+      display: flex;
+      gap: 4px;
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .sound-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .sound-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+    }
+
+    input[type="range"] {
+      width: 60px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 4px;
+    }
+
+    .chime-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+    }
+
+    .chime-label-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chime-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chime-select {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 0.73rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .chime-select option {
+      background: #14141b;
+      color: #f4f4f5;
+    }
+
+    .btn-test-chime {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-primary);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-test-chime:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* Stats & Auto-Start Row */
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      margin-bottom: 0.9rem;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stats-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin-left: 3px;
+    }
+
+    .auto-toggle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auto-toggle input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Wellness Nudge Banner (Hydration / Stretch Reminder) */
+    .wellness-nudge {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      margin-bottom: 1rem;
+      text-align: left;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .wellness-nudge.show {
+      display: flex;
+    }
+
+    .wellness-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wellness-info svg {
+      color: #38bdf8;
+      flex-shrink: 0;
+    }
+
+    .btn-dismiss-nudge {
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #f0f9ff;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .btn-dismiss-nudge:hover {
+      background: rgba(56, 189, 248, 0.32);
+    }
+
+    /* Task Section */
+    .task-section {
+      text-align: left;
+    }
+
+    .task-input-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .btn-add {
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    ul {
+      list-style: none;
+      max-height: 115px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    ul::-webkit-scrollbar {
+      width: 4px;
+    }
+    ul::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 4px;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      transition: background 0.2s;
+    }
+
+    li.pinned-item {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .task-text {
+      flex: 1;
+      cursor: pointer;
+      padding-right: 8px;
+    }
+
+    li.completed .task-text {
+      text-decoration: line-through;
+      color: #71717a;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #71717a;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.pin-active {
+      color: var(--accent);
+    }
+
+    .delete-btn:hover {
+      color: #ff5e5e;
+    }
+
+    .shortcut-hint {
+      margin-top: 10px;
+      font-size: 0.7rem;
+      color: #71717a;
+      letter-spacing: 0.3px;
+    }
+
+    kbd {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: inherit;
+      color: #a1a1aa;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. App Preloader Loading Screen -->
+  <div id="app-preloader">
+    <div class="preloader-brand">Pomodoro Studio</div>
+    <div class="progress-bar-container">
+      <div class="progress-bar-fill" id="preloader-bar"></div>
+    </div>
+    <div class="preloader-status" id="preloader-text">Loading workspace...</div>
+  </div>
+
+  <!-- 2. Welcome / Language Selector Modal -->
+  <div id="welcome-modal">
+    <div class="modal-glow modal-glow-1"></div>
+    <div class="modal-glow modal-glow-2"></div>
+
+    <div class="welcome-card">
+      <div class="welcome-badge">Welcome &bull; Selamat Datang</div>
+      <h1>Pomodoro Studio</h1>
+      <p>Sila pilih bahasa pilihan anda untuk meneruskan / Please select your preferred language to continue.</p>
+      
+      <div class="lang-selector">
+        <button class="lang-btn" onclick="startApp('ms')">
+          <span class="lang-code-badge">MY</span>
+          <div class="lang-text">
+            <strong>Bahasa Melayu</strong>
+            <small>Teruskan dalam Bahasa Melayu</small>
+          </div>
+        </button>
+
+        <button class="lang-btn" onclick="startApp('en')">
+          <span class="lang-code-badge">EN</span>
+          <div class="lang-text">
+            <strong>English</strong>
+            <small>Continue in English</small>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Main Pomodoro Studio Workspace -->
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+
+  <div class="glass-container">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="brand-title">
+        <span class="brand-dot"></span>
+        Pomodoro Studio
+      </div>
+
+      <div class="top-actions">
+        <!-- Language Switcher -->
+        <div class="lang-switch-pill">
+          <button class="mini-lang-btn active" id="btn-lang-ms" onclick="setLanguage('ms')">BM</button>
+          <button class="mini-lang-btn" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+        </div>
+
+        <!-- Theme Presets -->
+        <div class="theme-selector" title="Tukar Tema Latar">
+          <span class="theme-dot active" data-bg="#09090b" data-orb2="rgba(99, 102, 241, 0.18)" style="background: #1e1b4b;"></span>
+          <span class="theme-dot" data-bg="#06120e" data-orb2="rgba(16, 185, 129, 0.2)" style="background: #064e3b;"></span>
+          <span class="theme-dot" data-bg="#120914" data-orb2="rgba(236, 72, 153, 0.2)" style="background: #581c87;"></span>
+        </div>
+
+        <!-- Floating Mini Widget Button -->
+        <button class="btn-pip" id="pip-btn" title="Apungkan pemasa di atas aplikasi lain">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <rect x="12" y="9" width="8" height="6" rx="1" fill="currentColor"></rect>
+          </svg>
+          <span>Widget</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pilihan Mod -->
+    <div class="modes">
+      <button class="mode-btn active" id="tab-focus" data-mode="focus" data-time="25" data-color="#ff5e5e" data-glow="rgba(255, 94, 94, 0.35)">Fokus</button>
+      <button class="mode-btn" id="tab-short" data-mode="short" data-time="5" data-color="#10b981" data-glow="rgba(16, 185, 129, 0.35)">Rehat 5m</button>
+      <button class="mode-btn" id="tab-long" data-mode="long" data-time="15" data-color="#38bdf8" data-glow="rgba(56, 189, 248, 0.35)">Rehat 15m</button>
+      <button class="mode-btn" id="tab-custom" data-mode="custom" data-time="45" data-color="#a855f7" data-glow="rgba(168, 85, 247, 0.35)">Custom</button>
+    </div>
+
+    <!-- Panel Custom -->
+    <div class="custom-panel" id="custom-panel">
+      <label for="custom-minutes" id="lbl-custom-mins">Minit:</label>
+      <input type="number" id="custom-minutes" min="1" max="180" value="45">
+      <button class="btn-set-custom" id="apply-custom-btn">Tetapkan</button>
+    </div>
+
+    <!-- Paparan Pemasa & Est. Finish Time -->
+    <div class="timer-wrapper">
+      <svg class="ring-svg" width="220" height="220">
+        <circle class="circle-bg" cx="110" cy="110" r="100"></circle>
+        <circle class="circle-progress" id="progress-ring" cx="110" cy="110" r="100"></circle>
+      </svg>
+      <div class="time-display" id="time-display">25:00</div>
+      <div class="status-label" id="status-label">Sesi Fokus</div>
+      <div class="est-finish" id="est-finish-container">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span id="lbl-est-finish">Tamat pada</span>
+        <strong id="est-finish-time">--:--</strong>
+      </div>
+    </div>
+
+    <!-- Tugasan Aktif Dipin -->
+    <div class="pinned-banner" id="pinned-banner">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="17" x2="12" y2="22"></line>
+        <path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path>
+      </svg>
+      <span id="pinned-task-text">Tiada tugasan dipin</span>
+    </div>
+
+    <!-- Butang Kawalan -->
+    <div class="controls">
+      <button class="btn btn-primary" id="start-btn">Mula</button>
+      <button class="btn btn-secondary" id="reset-btn">Reset</button>
+    </div>
+
+    <!-- Panel Audio: Bunyi Latar + Pilihan Nada Loceng -->
+    <div class="audio-panel">
+      <div class="sound-bar">
+        <div class="sound-options">
+          <button class="sound-btn active" data-sound="none">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+              <path d="M9 9v6a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path>
+            </svg>
+            <span id="snd-none">Senyap</span>
+          </button>
+          <button class="sound-btn" data-sound="rain">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"></path>
+              <path d="M16 14v6"></path>
+              <path d="M8 14v6"></path>
+              <path d="M12 16v6"></path>
+            </svg>
+            <span id="snd-rain">Hujan</span>
+          </button>
+          <button class="sound-btn" data-sound="brown">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+              <path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+              <path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>
+            </svg>
+            <span>Brown</span>
+          </button>
+          <button class="sound-btn" data-sound="white">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 10v3"></path>
+              <path d="M6 6v11"></path>
+              <path d="M10 3v18"></path>
+              <path d="M14 8v7"></path>
+              <path d="M18 5v13"></path>
+              <path d="M22 10v3"></path>
+            </svg>
+            <span>White</span>
+          </button>
+        </div>
+        <div class="volume-control">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.35">
+        </div>
+      </div>
+
+      <!-- Chime Presets & Test Button -->
+      <div class="chime-bar">
+        <div class="chime-label-group">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span id="lbl-chime">Nada Loceng</span>
+        </div>
+        <div class="chime-controls">
+          <select id="chime-select" class="chime-select">
+            <option value="soft" id="opt-chime-soft">Chime Lembut</option>
+            <option value="bell" id="opt-chime-bell">Loceng Halus</option>
+            <option value="ping" id="opt-chime-ping">Digital Ping</option>
+            <option value="mute" id="opt-chime-mute">Senyap</option>
+          </select>
+          <button class="btn-test-chime" id="test-chime-btn">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span id="lbl-test-chime">Uji</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistik (Sesi + Jumlah Minit Fokus) & Auto-Start -->
+    <div class="meta-row">
+      <div class="stats-group">
+        <div><span id="lbl-sessions">Sesi:</span><span class="stats-badge" id="session-count">0</span></div>
+        <div><span id="lbl-total-mins">Fokus:</span><span class="stats-badge"><span id="total-focus-mins">0</span>m</span></div>
+      </div>
+      <label class="auto-toggle">
+        <input type="checkbox" id="auto-start-toggle">
+        <span id="lbl-autostart">Auto-mula</span>
+      </label>
+    </div>
+
+    <!-- Wellness Nudge Banner (Peringatan Regangan / Minum Air) -->
+    <div class="wellness-nudge" id="wellness-nudge">
+      <div class="wellness-info">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+        </svg>
+        <span id="wellness-nudge-text">Anda telah menyelesaikan 2 sesi fokus. Sila minum air dan regangkan badan seketika.</span>
+      </div>
+      <button class="btn-dismiss-nudge" id="dismiss-nudge-btn">Selesai</button>
+    </div>
+
+    <!-- Senarai Tugasan -->
+    <div class="task-section">
+      <div class="task-input-group">
+        <input type="text" id="task-input" placeholder="Tambah tugasan baharu...">
+        <button class="btn-add" id="add-task-btn" title="Tambah Tugasan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+      <ul id="task-list"></ul>
+    </div>
+
+    <!-- Pintasan Papan Kekunci -->
+    <div class="shortcut-hint" id="shortcut-hint">
+      Pintasan: <kbd>Space</kbd> Mula/Jeda &nbsp;&bull;&nbsp; <kbd>R</kbd> Reset
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. APP PRELOADER INITIALIZATION
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      const progressBar = document.getElementById('preloader-bar');
+      const progressText = document.getElementById('preloader-text');
+      const preloader = document.getElementById('app-preloader');
+      
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 22) + 12;
+        if (progress > 100) progress = 100;
+        
+        progressBar.style.width = progress + '%';
+        
+        if (progress === 100) {
+          clearInterval(interval);
+          progressText.innerText = 'Ready';
+          setTimeout(() => {
+            preloader.classList.add('fade-out');
+          }, 300);
+        }
+      }, 110);
+    });
+
+    // ==========================================
+    // 2. BILINGUAL SYSTEM (BM & EN)
+    // ==========================================
+    const i18n = {
+      ms: {
+        tabFocus: 'Fokus',
+        tabShort: 'Rehat 5m',
+        tabLong: 'Rehat 15m',
+        tabCustom: 'Custom',
+        labelFocus: 'Sesi Fokus',
+        labelShort: 'Rehat Sekejap',
+        labelLong: 'Rehat Panjang',
+        labelCustom: 'Masa Custom',
+        estFinish: 'Tamat pada',
+        customMins: 'Minit:',
+        applyCustom: 'Tetapkan',
+        noPinnedTask: 'Tiada tugasan dipin',
+        btnStart: 'Mula',
+        btnPause: 'Jeda',
+        btnResume: 'Sambung',
+        btnReset: 'Reset',
+        sndNone: 'Senyap',
+        sndRain: 'Hujan',
+        lblChime: 'Nada Loceng',
+        chimeSoft: 'Chime Lembut',
+        chimeBell: 'Loceng Halus',
+        chimePing: 'Digital Ping',
+        chimeMute: 'Senyap',
+        testChime: 'Uji',
+        sessionsDone: 'Sesi:',
+        totalFocus: 'Fokus:',
+        autoStart: 'Auto-mula',
+        wellnessMsg: (count) => `Anda telah menyiapkan ${count} sesi fokus. Ambil masa untuk minum air dan regangkan badan.`,
+        wellnessDone: 'Selesai',
+        taskPlaceholder: 'Tambah tugasan baharu...',
+        shortcutHint: 'Pintasan: <kbd>Space</kbd> Mula/Jeda &nbsp;&bull;&nbsp; <kbd>R</kbd> Reset',
+        notifFocusDoneTitle: 'Sesi Fokus Tamat',
+        notifFocusDoneBody: 'Masa untuk berehat seketika.',
+        notifBreakDoneTitle: 'Waktu Rehat Tamat',
+        notifBreakDoneBody: 'Kembali fokus pada tugasan anda.',
+        pipUnsupported: 'Pelayar anda tidak menyokong Mini Widget terapung. Sila guna Chrome atau Edge terkini.'
+      },
+      en: {
+        tabFocus: 'Focus',
+        tabShort: 'Short 5m',
+        tabLong: 'Long 15m',
+        tabCustom: 'Custom',
+        labelFocus: 'Focus Session',
+        labelShort: 'Short Break',
+        labelLong: 'Long Break',
+        labelCustom: 'Custom Timer',
+        estFinish: 'Ends at',
+        customMins: 'Mins:',
+        applyCustom: 'Set',
+        noPinnedTask: 'No pinned task',
+        btnStart: 'Start',
+        btnPause: 'Pause',
+        btnResume: 'Resume',
+        btnReset: 'Reset',
+        sndNone: 'Mute',
+        sndRain: 'Rain',
+        lblChime: 'Chime Sound',
+        chimeSoft: 'Soft Chime',
+        chimeBell: 'Gentle Bell',
+        chimePing: 'Digital Ping',
+        chimeMute: 'Mute',
+        testChime: 'Test',
+        sessionsDone: 'Sessions:',
+        totalFocus: 'Focus:',
+        autoStart: 'Auto-start',
+        wellnessMsg: (count) => `You have completed ${count} focus sessions. Take a moment to drink water and stretch.`,
+        wellnessDone: 'Done',
+        taskPlaceholder: 'Add a new task...',
+        shortcutHint: 'Shortcuts: <kbd>Space</kbd> Start/Pause &nbsp;&bull;&nbsp; <kbd>R</kbd> Reset',
+        notifFocusDoneTitle: 'Focus Session Complete',
+        notifFocusDoneBody: 'Time to take a short break.',
+        notifBreakDoneTitle: 'Break Finished',
+        notifBreakDoneBody: 'Ready to get back to focus.',
+        pipUnsupported: 'Your browser does not support Floating Mini Widget. Please use the latest Chrome or Edge.'
+      }
+    };
+
+    let currentLang = 'ms';
+    let hasPinnedTask = false;
+    let isPausedState = false;
+
+    function getModeLabel(mode) {
+      const t = i18n[currentLang];
+      if (mode === 'focus') return t.labelFocus;
+      if (mode === 'short') return t.labelShort;
+      if (mode === 'long') return t.labelLong;
+      return t.labelCustom;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = i18n[lang];
+
+      document.getElementById('btn-lang-ms').classList.toggle('active', lang === 'ms');
+      document.getElementById('btn-lang-en').classList.toggle('active', lang === 'en');
+
+      document.getElementById('tab-focus').textContent = t.tabFocus;
+      document.getElementById('tab-short').textContent = t.tabShort;
+      document.getElementById('tab-long').textContent = t.tabLong;
+      document.getElementById('tab-custom').textContent = t.tabCustom;
+
+      document.getElementById('lbl-est-finish').textContent = t.estFinish;
+      document.getElementById('lbl-custom-mins').textContent = t.customMins;
+      document.getElementById('apply-custom-btn').textContent = t.applyCustom;
+
+      currentLabel = getModeLabel(currentMode);
+      statusLabel.textContent = currentLabel;
+
+      if (!hasPinnedTask) {
+        pinnedTask = t.noPinnedTask;
+        pinnedTaskText.textContent = pinnedTask;
+      }
+
+      if (isRunning) {
+        startBtn.textContent = t.btnPause;
+      } else if (isPausedState) {
+        startBtn.textContent = t.btnResume;
+      } else {
+        startBtn.textContent = t.btnStart;
+      }
+
+      resetBtn.textContent = t.btnReset;
+      document.getElementById('snd-none').textContent = t.sndNone;
+      document.getElementById('snd-rain').textContent = t.sndRain;
+      document.getElementById('lbl-chime').textContent = t.lblChime;
+      document.getElementById('opt-chime-soft').textContent = t.chimeSoft;
+      document.getElementById('opt-chime-bell').textContent = t.chimeBell;
+      document.getElementById('opt-chime-ping').textContent = t.chimePing;
+      document.getElementById('opt-chime-mute').textContent = t.chimeMute;
+      document.getElementById('lbl-test-chime').textContent = t.testChime;
+
+      document.getElementById('lbl-sessions').textContent = t.sessionsDone;
+      document.getElementById('lbl-total-mins').textContent = t.totalFocus;
+      document.getElementById('lbl-autostart').textContent = t.autoStart;
+      document.getElementById('dismiss-nudge-btn').textContent = t.wellnessDone;
+      if (completedSessions > 0) {
+        wellnessNudgeText.textContent = t.wellnessMsg(completedSessions);
+      }
+
+      taskInput.placeholder = t.taskPlaceholder;
+      document.getElementById('shortcut-hint').innerHTML = t.shortcutHint;
+
+      updateDisplay();
+    }
+
+    function startApp(lang) {
+      setLanguage(lang);
+      const modal = document.getElementById('welcome-modal');
+      modal.classList.add('fade-out');
+      setTimeout(() => {
+        modal.style.display = 'none';
+      }, 500);
+    }
+
+    // ==========================================
+    // 3. DOM ELEMENTS & STATE
+    // ==========================================
+    const timeDisplay = document.getElementById('time-display');
+    const statusLabel = document.getElementById('status-label');
+    const estFinishTimeEl = document.getElementById('est-finish-time');
+    const startBtn = document.getElementById('start-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const modeBtns = document.querySelectorAll('.mode-btn');
+    const progressRing = document.getElementById('progress-ring');
+    const sessionCountEl = document.getElementById('session-count');
+    const totalFocusMinsEl = document.getElementById('total-focus-mins');
+    const autoStartToggle = document.getElementById('auto-start-toggle');
+    const pipBtn = document.getElementById('pip-btn');
+    const themeDots = document.querySelectorAll('.theme-dot');
+
+    const wellnessNudge = document.getElementById('wellness-nudge');
+    const wellnessNudgeText = document.getElementById('wellness-nudge-text');
+    const dismissNudgeBtn = document.getElementById('dismiss-nudge-btn');
+
+    const customPanel = document.getElementById('custom-panel');
+    const customMinutesInput = document.getElementById('custom-minutes');
+    const applyCustomBtn = document.getElementById('apply-custom-btn');
+    const taskInput = document.getElementById('task-input');
+    const addTaskBtn = document.getElementById('add-task-btn');
+    const taskList = document.getElementById('task-list');
+    const pinnedTaskText = document.getElementById('pinned-task-text');
+
+    const soundBtns = document.querySelectorAll('.sound-btn');
+    const volumeSlider = document.getElementById('volume-slider');
+    const chimeSelect = document.getElementById('chime-select');
+    const testChimeBtn = document.getElementById('test-chime-btn');
+
+    const CIRCUMFERENCE = 2 * Math.PI * 100;
+    progressRing.style.strokeDasharray = CIRCUMFERENCE;
+
+    let currentMode = 'focus';
+    let currentColor = '#ff5e5e';
+    let currentLabel = 'Sesi Fokus';
+    let totalSeconds = 25 * 60;
+    let remainingSeconds = totalSeconds;
+    let timerInterval = null;
+    let isRunning = false;
+    let completedSessions = 0;
+    let totalFocusMinutes = 0;
+    let pinnedTask = 'Tiada tugasan dipin';
+    let pipWindow = null;
+
+    const PIN_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>`;
+    const CLOSE_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+
+    // ==========================================
+    // 4. AMBIENT SOUNDSCAPE GENERATOR
+    // ==========================================
+    let noiseCtx = null;
+    let noiseSource = null;
+    let noiseGain = null;
+    let activeSoundType = 'none';
+
+    function stopAmbientSound() {
+      if (noiseSource) {
+        try { noiseSource.stop(); } catch (e) {}
+        noiseSource.disconnect();
+        noiseSource = null;
+      }
+    }
+
+    function playAmbientSound(type) {
+      stopAmbientSound();
+      activeSoundType = type;
+      if (type === 'none') return;
+
+      if (!noiseCtx) {
+        noiseCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (noiseCtx.state === 'suspended') {
+        noiseCtx.resume();
+      }
+
+      const bufferSize = noiseCtx.sampleRate * 3;
+      const buffer = noiseCtx.createBuffer(1, bufferSize, noiseCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      if (type === 'white') {
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      } else if (type === 'brown' || type === 'rain') {
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + (0.02 * white)) / 1.02;
+          lastOut = data[i];
+          data[i] *= 3.5;
+        }
+      }
+
+      noiseSource = noiseCtx.createBufferSource();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+
+      noiseGain = noiseCtx.createGain();
+      noiseGain.gain.value = parseFloat(volumeSlider.value) * (type === 'white' ? 0.15 : 0.6);
+
+      if (type === 'rain') {
+        const filter = noiseCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 800;
+        filter.Q.value = 0.7;
+        noiseSource.connect(filter);
+        filter.connect(noiseGain);
+      } else {
+        noiseSource.connect(noiseGain);
+      }
+
+      noiseGain.connect(noiseCtx.destination);
+      noiseSource.start();
+    }
+
+    soundBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        soundBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        playAmbientSound(btn.dataset.sound);
+      });
+    });
+
+    volumeSlider.addEventListener('input', () => {
+      if (noiseGain) {
+        const scale = activeSoundType === 'white' ? 0.15 : 0.6;
+        noiseGain.gain.value = parseFloat(volumeSlider.value) * scale;
+      }
+    });
+
+    // ==========================================
+    // 5. CHIME PRESETS & DESKTOP NOTIFICATIONS
+    // ==========================================
+    function playChimePreset() {
+      const preset = chimeSelect.value;
+      if (preset === 'mute') return;
+
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+
+      if (preset === 'soft') {
+        const freqs = [523.25, 659.25];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.22);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.22);
+          gain.gain.exponentialRampToValueAtTime(0.25, now + idx * 0.22 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.22 + 0.85);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.22);
+          osc.stop(now + idx * 0.22 + 0.9);
+        });
+      } else if (preset === 'bell') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.28, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.25);
+      } else if (preset === 'ping') {
+        const freqs = [783.99, 1046.50];
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.2, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.45);
+        });
+      }
+    }
+
+    testChimeBtn.addEventListener('click', playChimePreset);
+
+    function sendDesktopNotification(title, body) {
+      if (!('Notification' in window)) return;
+      if (Notification.permission === 'granted') {
+        new Notification(title, { body });
+      }
+    }
+
+    // ==========================================
+    // 6. TIMER CONTROLS, EST. FINISH & WELLNESS
+    // ==========================================
+    function calculateEstFinishTime() {
+      const now = new Date();
+      const finishDate = new Date(now.getTime() + remainingSeconds * 1000);
+      const hrs = String(finishDate.getHours()).padStart(2, '0');
+      const mins = String(finishDate.getMinutes()).padStart(2, '0');
+      return `${hrs}:${mins}`;
+    }
+
+    function updateDisplay() {
+      const t = i18n[currentLang];
+      const minutes = Math.floor(remainingSeconds / 60);
+      const seconds = remainingSeconds % 60;
+      const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      timeDisplay.textContent = formatted;
+      document.title = `${formatted} • Pomodoro Studio`;
+
+      const estStr = calculateEstFinishTime();
+      estFinishTimeEl.textContent = estStr;
+
+      const offset = CIRCUMFERENCE - (remainingSeconds / totalSeconds) * CIRCUMFERENCE;
+      progressRing.style.strokeDashoffset = offset;
+
+      if (pipWindow && !pipWindow.closed) {
+        const pipTime = pipWindow.document.getElementById('pip-time');
+        const pipLabel = pipWindow.document.getElementById('pip-label');
+        const pipEst = pipWindow.document.getElementById('pip-est');
+        const pipTask = pipWindow.document.getElementById('pip-task');
+        const pipBtnToggle = pipWindow.document.getElementById('pip-toggle');
+        const pipBtnReset = pipWindow.document.getElementById('pip-reset');
+        const pipBar = pipWindow.document.getElementById('pip-bar');
+
+        if (pipTime) pipTime.textContent = formatted;
+        if (pipLabel) pipLabel.textContent = currentLabel;
+        if (pipEst) pipEst.textContent = `${t.estFinish} ${estStr}`;
+        if (pipTask) pipTask.textContent = pinnedTask;
+        if (pipBtnReset) pipBtnReset.textContent = t.btnReset;
+        if (pipBtnToggle) {
+          pipBtnToggle.textContent = isRunning ? t.btnPause : (isPausedState ? t.btnResume : t.btnStart);
+          pipBtnToggle.style.background = currentColor;
+        }
+        if (pipBar) {
+          const pct = (remainingSeconds / totalSeconds) * 100;
+          pipBar.style.width = `${pct}%`;
+          pipBar.style.background = currentColor;
+        }
+      }
+    }
+
+    // Kemas kini anggaran masa siap setiap 15 saat walaupun pemasa sedang jeda
+    setInterval(() => {
+      if (!isRunning) {
+        estFinishTimeEl.textContent = calculateEstFinishTime();
+      }
+    }, 15000);
+
+    function switchModeByName(modeName) {
+      const targetBtn = Array.from(modeBtns).find(b => b.dataset.mode === modeName);
+      if (targetBtn) targetBtn.click();
+    }
+
+    function handleTimerComplete() {
+      const t = i18n[currentLang];
+      clearInterval(timerInterval);
+      isRunning = false;
+      isPausedState = false;
+      startBtn.textContent = t.btnStart;
+      playChimePreset();
+
+      if (currentMode === 'focus' || currentMode === 'custom') {
+        completedSessions++;
+        totalFocusMinutes += Math.round(totalSeconds / 60);
+
+        sessionCountEl.textContent = completedSessions;
+        totalFocusMinsEl.textContent = totalFocusMinutes;
+        sendDesktopNotification(t.notifFocusDoneTitle, t.notifFocusDoneBody);
+
+        // Papar peringatan regangan / minum air setiap 2 sesi fokus
+        if (completedSessions % 2 === 0) {
+          wellnessNudgeText.textContent = t.wellnessMsg(completedSessions);
+          wellnessNudge.classList.add('show');
+        }
+
+        const nextBreak = (completedSessions % 4 === 0) ? 'long' : 'short';
+        switchModeByName(nextBreak);
+        if (autoStartToggle.checked) startTimer();
+      } else {
+        sendDesktopNotification(t.notifBreakDoneTitle, t.notifBreakDoneBody);
+        switchModeByName('focus');
+        if (autoStartToggle.checked) startTimer();
+      }
+    }
+
+    dismissNudgeBtn.addEventListener('click', () => {
+      wellnessNudge.classList.remove('show');
+    });
+
+    function startTimer() {
+      const t = i18n[currentLang];
+      if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+      }
+
+      if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        isPausedState = true;
+        startBtn.textContent = t.btnResume;
+        updateDisplay();
+        return;
+      }
+
+      isRunning = true;
+      isPausedState = false;
+      startBtn.textContent = t.btnPause;
+      updateDisplay();
+
+      timerInterval = setInterval(() => {
+        if (remainingSeconds > 0) {
+          remainingSeconds--;
+          updateDisplay();
+        } else {
+          handleTimerComplete();
+        }
+      }, 1000);
+    }
+
+    function resetTimer() {
+      const t = i18n[currentLang];
+      clearInterval(timerInterval);
+      isRunning = false;
+      isPausedState = false;
+      startBtn.textContent = t.btnStart;
+      remainingSeconds = totalSeconds;
+      updateDisplay();
+    }
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        currentMode = btn.dataset.mode;
+        currentColor = btn.dataset.color;
+        currentLabel = getModeLabel(currentMode);
+        const glow = btn.dataset.glow;
+        statusLabel.textContent = currentLabel;
+
+        document.documentElement.style.setProperty('--accent', currentColor);
+        document.documentElement.style.setProperty('--accent-glow', glow);
+
+        if (currentMode === 'custom') {
+          customPanel.classList.add('show');
+          const customMins = parseInt(customMinutesInput.value) || 45;
+          totalSeconds = customMins * 60;
+        } else {
+          customPanel.classList.remove('show');
+          totalSeconds = parseInt(btn.dataset.time) * 60;
+        }
+
+        resetTimer();
+      });
+    });
+
+    function applyCustomTime() {
+      let mins = parseInt(customMinutesInput.value);
+      if (isNaN(mins) || mins < 1) mins = 1;
+      if (mins > 180) mins = 180;
+      customMinutesInput.value = mins;
+      totalSeconds = mins * 60;
+      resetTimer();
+    }
+
+    applyCustomBtn.addEventListener('click', applyCustomTime);
+    customMinutesInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') applyCustomTime();
+    });
+
+    startBtn.addEventListener('click', startTimer);
+    resetBtn.addEventListener('click', resetTimer);
+
+    // ==========================================
+    // 7. THEME PRESETS
+    // ==========================================
+    themeDots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        themeDots.forEach(d => d.classList.remove('active'));
+        dot.classList.add('active');
+        document.documentElement.style.setProperty('--bg-base', dot.dataset.bg);
+        document.documentElement.style.setProperty('--orb-2-color', dot.dataset.orb2);
+      });
+    });
+
+    // ==========================================
+    // 8. FLOATING MINI WIDGET (PICTURE-IN-PICTURE)
+    // ==========================================
+    pipBtn.addEventListener('click', async () => {
+      const t = i18n[currentLang];
+      if (!('documentPictureInPicture' in window)) {
+        alert(t.pipUnsupported);
+        return;
+      }
+
+      if (pipWindow && !pipWindow.closed) {
+        pipWindow.close();
+        return;
+      }
+
+      try {
+        pipWindow = await window.documentPictureInPicture.requestWindow({
+          width: 285,
+          height: 185
+        });
+
+        pipWindow.document.body.innerHTML = `
+          <style>
+            * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+            body {
+              background: #0d0f17;
+              color: #f4f4f5;
+              display: flex;
+              flex-direction: column;
+              justify-content: space-between;
+              height: 100vh;
+              padding: 14px 18px;
+              user-select: none;
+              overflow: hidden;
+            }
+            .top {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              font-size: 0.68rem;
+              text-transform: uppercase;
+              letter-spacing: 1.2px;
+              color: #a1a1aa;
+            }
+            .time-row {
+              display: flex;
+              align-items: baseline;
+              justify-content: space-between;
+            }
+            .time {
+              font-size: 2.5rem;
+              font-weight: 300;
+              letter-spacing: -1px;
+              font-variant-numeric: tabular-nums;
+              line-height: 1.1;
+            }
+            .est {
+              font-size: 0.7rem;
+              color: #a1a1aa;
+            }
+            .task-row {
+              display: flex;
+              align-items: center;
+              gap: 5px;
+              font-size: 0.75rem;
+              color: #d4d4d8;
+              margin-bottom: 4px;
+            }
+            .task-text {
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+            .actions {
+              display: flex;
+              gap: 8px;
+            }
+            button {
+              border: none;
+              border-radius: 8px;
+              padding: 6px 14px;
+              font-size: 0.78rem;
+              font-weight: 600;
+              cursor: pointer;
+              color: #fff;
+            }
+            #pip-reset {
+              background: rgba(255,255,255,0.08);
+              color: #d4d4d8;
+            }
+            .progress-track {
+              position: fixed;
+              bottom: 0;
+              left: 0;
+              width: 100%;
+              height: 4px;
+              background: rgba(255,255,255,0.08);
+            }
+            .progress-fill {
+              height: 100%;
+              width: 100%;
+              transition: width 1s linear, background 0.3s;
+            }
+          </style>
+          <div class="top">
+            <span id="pip-label">${currentLabel}</span>
+            <span id="pip-est">${t.estFinish} ${calculateEstFinishTime()}</span>
+          </div>
+          <div class="time-row">
+            <div class="time" id="pip-time">${timeDisplay.textContent}</div>
+          </div>
+          <div class="task-row">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="17" x2="12" y2="22"></line><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"></path></svg>
+            <span class="task-text" id="pip-task">${pinnedTask}</span>
+          </div>
+          <div class="actions">
+            <button id="pip-toggle" style="background:${currentColor}">${isRunning ? t.btnPause : t.btnStart}</button>
+            <button id="pip-reset">${t.btnReset}</button>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="pip-bar" style="background:${currentColor}"></div>
+          </div>
+        `;
+
+        pipWindow.document.getElementById('pip-toggle').addEventListener('click', startTimer);
+        pipWindow.document.getElementById('pip-reset').addEventListener('click', resetTimer);
+        updateDisplay();
+      } catch (err) {
+        console.error('Gagal membuka Mini Widget:', err);
+      }
+    });
+
+    // ==========================================
+    // 9. TASK LIST & ACTIVE TASK PIN
+    // ==========================================
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+
+      const li = document.createElement('li');
+      const span = document.createElement('span');
+      span.className = 'task-text';
+      span.textContent = text;
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'task-actions';
+
+      const pinBtn = document.createElement('button');
+      pinBtn.innerHTML = PIN_SVG;
+      pinBtn.className = 'icon-btn';
+
+      const delBtn = document.createElement('button');
+      delBtn.innerHTML = CLOSE_SVG;
+      delBtn.className = 'icon-btn delete-btn';
+
+      span.addEventListener('click', () => {
+        li.classList.toggle('completed');
+      });
+
+      pinBtn.addEventListener('click', () => {
+        const isAlreadyPinned = li.classList.contains('pinned-item');
+        document.querySelectorAll('#task-list li').forEach(item => {
+          item.classList.remove('pinned-item');
+          item.querySelector('.icon-btn').classList.remove('pin-active');
+        });
+
+        if (isAlreadyPinned) {
+          hasPinnedTask = false;
+          pinnedTask = i18n[currentLang].noPinnedTask;
+        } else {
+          hasPinnedTask = true;
+          li.classList.add('pinned-item');
+          pinBtn.classList.add('pin-active');
+          pinnedTask = text;
+        }
+        pinnedTaskText.textContent = pinnedTask;
+        updateDisplay();
+      });
+
+      delBtn.addEventListener('click', () => {
+        if (li.classList.contains('pinned-item')) {
+          hasPinnedTask = false;
+          pinnedTask = i18n[currentLang].noPinnedTask;
+          pinnedTaskText.textContent = pinnedTask;
+          updateDisplay();
+        }
+        li.remove();
+      });
+
+      actionsDiv.appendChild(pinBtn);
+      actionsDiv.appendChild(delBtn);
+      li.appendChild(span);
+      li.appendChild(actionsDiv);
+      taskList.appendChild(li);
+      taskInput.value = '';
+    }
+
+    addTaskBtn.addEventListener('click', addTask);
+    taskInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') addTask();
+    });
+
+    // ==========================================
+    // 10. KEYBOARD SHORTCUTS
+    // ==========================================
+    document.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT') return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        startTimer();
+      } else if (e.key.toLowerCase() === 'r') {
+        resetTimer();
+      }
+    });
+
+    updateDisplay();
+  </script>
+</body>
+</html>
